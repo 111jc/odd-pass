@@ -1,0 +1,326 @@
+% Compile with XeLaTeX (twice) or Tectonic. The CJK font prints the author's name.
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=24mm,bottom=24mm,left=28mm,right=28mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+\IfFileExists{FandolSong-Regular.otf}
+  {\font\bylinehan="[FandolSong-Regular.otf]" at 11pt}
+  {\font\bylinehan="SimSun" at 11pt}
+\hypersetup{pdftitle={Palindromic prefixes in subtraction games with a single pass},
+  pdfauthor={Jiacong Liang (梁家聪)},pdfsubject={Combinatorial game theory, MSC 91A46}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\mex}{mex}
+\newcommand{\N}{\mathbb{N}_0}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\B}{B}
+\newcommand{\Uop}{U}
+\newcommand{\citearx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Palindromic prefixes in subtraction games}
+\fancyhead[R]{\small J. Liang}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Palindromic prefixes in subtraction games\\[4pt] with a single pass\par}
+  \vspace{10pt}
+  {\large Jiacong Liang}\quad{\bylinehan 梁家聪}\par
+  \vspace{4pt}
+  {\small Manuscript v1.0, editorial revision r1 \(\,\cdot\,\) 2 December 2026}
+\end{center}
+\thispagestyle{plain}
+\begin{abstract}
+In a one-heap subtraction game with a single shared pass, when does omitting
+the pass from the options change the Grundy value? For any finite set \(D\)
+of odd subtractions containing \(1\), we determine every such heap. Apart
+from heap \(1\), they are the even heaps \(2k\) for which the first \(k\)
+odd move indicators form a palindrome. The reverse-mex identity fails
+precisely at the heaps in \(D\). We give sharp thresholds and the least
+eventual period for every dilation \(aD\), under two pass conventions.
+Under the convention that every positive heap permits a pass, the two
+odd-ratio families in Conjecture~3 of Larsson, Manabe and Miyadera each
+have one exceptional parameter. The smallest witnesses have six and ten tokens.
+The general theorems and both witnesses have Lean~4 proofs.
+\end{abstract}
+\smallskip
+\noindent\textit{Keywords.} Subtraction game, Sprague--Grundy value, pass move, palindrome, reverse mex.\\
+\textit{2020 Mathematics Subject Classification.} 91A46.
+
+\section{Two small heaps}
+Two players alternate removing a permitted number of tokens from a heap.
+They may use one shared pass during the game. The next player to move loses
+if no action is available. The Grundy value of a position is the least
+nonnegative integer absent from its option values, their \(\mex\).
+A position of value zero loses under optimal play.
+
+Larsson, Manabe and Miyadera~\cite{lmm} ask when the pass option can be
+omitted from this calculation, even though it remains legal. Two of
+their proposed families have the following instances. The tuple in the
+third column lists the values after each permitted subtraction, in the
+order displayed in the first column. The pass remains available in these
+three successors.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Subtractions & Heap & Removal values & Removal mex & Actual value\\
+\midrule
+\(\{1,3,5\}\) & \(6\)  & \((2,2,2)\) & \(0\) & \(1\)\\
+\(\{1,5,9\}\) & \(10\) & \((2,2,2)\) & \(0\) & \(1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In either row the pass leads to an ordinary position of value \(0\).
+The full option values are therefore \(\{0,2\}\). Both witnesses lie at
+the respective proposed thresholds. The proofs explain why the same
+discrepancy occurs at every scale and why the other parameters satisfy
+the proposed bounds under the convention used in the original calculations.
+
+\section{Rules and the Grundy formula}
+For a subtraction set \(S\) of positive integers and a function
+\(f:\N\to\N\), write
+\[
+  \B_S f(x)=\mex\{f(x-s):s\in S,\ s\le x\},\qquad
+  \Uop_S f(x)=\mex\{f(x+s):s\in S\}.
+\]
+We use \(\Uop_S\) for finite \(S\). Let \(g(x)\) be the ordinary value
+and \(h(x)\) the value with the pass available. Let \(E(x)=\{g(x)\}\)
+if the pass is legal and \(E(x)=\varnothing\) otherwise. The game rules give
+\begin{equation}
+ g(x)=\B_S g(x),\qquad
+ h(x)=\mex\bigl(\{h(x-s):s\in S,\ s\le x\}\cup E(x)\bigr).
+ \label{eq:rules}
+\end{equation}
+We call \(h(x)=\B_S h(x)\) the \emph{omission identity} and
+\(h(x)=\Uop_S h(x)\) the \emph{reverse identity}. In the former, only
+the current pass option is left out. Future positions retain the pass.
+
+There are two boundary conventions. Under \(\mathrm{P}\) a pass is legal
+at every positive heap. Under \(\mathrm{L}\) it is legal when at least one
+subtraction is legal. For minimum move \(1\) they agree. The calculations
+in~\cite[Table~1 and proof of Theorem~4]{lmm} allow a pass at heap \(1\)
+when the minimum move is \(2\), giving \(h(1)=1\). We therefore use
+\(\mathrm{P}\) when comparing numerical thresholds with that source.
+Low~\cite[\S2]{rigidity} initializes all heaps below the minimum move
+with \(h(x)=0\), as in \(\mathrm{L}\).
+
+Horrocks and Nowakowski~\cite{horrocks} give periodicity tests for octal
+games with a pass. Low determines the full sequences for two-move
+subtraction sets~\cite{two} and studies which additional moves preserve
+such sequences~\cite{rigidity}. Here the question concerns the individual
+positions at which two specific mex identities fail.
+
+\begin{proposition}\label{prop:value}
+Let \(D\) contain \(1\) and consist entirely of odd positive integers.
+For \(S=D\), the ordinary value is \(g(q)=q\bmod 2\), and the value with a
+pass is
+\begin{equation}
+ H_D(q)=
+ \begin{cases}
+  0,&q=0,\\
+  1,&q>0\text{ even},\\
+  2,&q\in D,\\
+  0,&q\text{ odd and }q\notin D.
+ \end{cases}
+ \label{eq:closed}
+\end{equation}
+These formulas hold even for infinite \(D\). For finite \(D\), the ordinary
+value also satisfies \(g(q)=\Uop_D g(q)\) for every \(q\).
+\end{proposition}
+\begin{proof}
+Every subtraction changes parity. Every positive heap has the unit
+subtraction, so induction in the ordinary recurrence gives \(g(q)=q\bmod2\).
+The larger heaps \(q+s\) all have the opposite parity as well, giving
+the ordinary reverse identity. For the pass state, use induction again.
+The empty heap has value \(0\). At a positive even heap, the pass supplies
+\(0\) and every removal leads to an odd heap with value in \(\{0,2\}\).
+The mex is \(1\). At an odd heap the pass supplies \(1\). Each removal to
+a positive even heap also supplies \(1\), and a removal supplies \(0\)
+exactly when it empties the heap. The latter is possible exactly when
+\(q\in D\). This gives~\eqref{eq:closed}.
+\end{proof}
+In particular, a pass reveals the entire normalized rule set through
+\(D=\{q:H_D(q)=2\}\). Given any binary sequence \(w_0,w_1,\ldots\) with
+\(w_0=1\), take \(D=\{2j+1:w_j=1\}\). The odd entries of the pass
+sequence then read \(H_D(2j+1)=2w_j\), while the ordinary sequence
+alternates for every one of these choices.
+
+\section{Which positions detect the pass?}
+Set \(w_j=\ind_{\{2j+1\in D\}}\) for \(j\ge0\), with indices starting
+at zero. The prefix of length \(k\) is a palindrome if
+\(w_j=w_{k-1-j}\) for every \(0\le j<k\).
+\begin{theorem}\label{thm:fail}
+Assume \(1\in D\) and all elements of \(D\) are odd. Then
+\begin{align}
+ \{q:H_D(q)\ne\B_D H_D(q)\}
+  &=\{1\}\cup
+    \{2k:k\ge1,\ w_0\cdots w_{k-1}\text{ is a palindrome}\}.
+    \label{eq:omit}\\
+ \{q:H_D(q)\ne\Uop_D H_D(q)\}&=D \qquad (D\text{ finite}).
+    \label{eq:rev}
+\end{align}
+\end{theorem}
+\begin{proof}
+At \(q=0\) the removal mex is \(0\). At \(q=1\) it is \(1\), whereas
+\(H_D(1)=2\). At every larger odd heap the unit removal reaches a positive
+even heap and supplies \(1\). A further option supplies \(0\) exactly
+when \(q\in D\), so the removal mex agrees with~\eqref{eq:closed}.
+
+At \(q=2k>0\), every removal leaves a positive odd heap. Its value is
+\(0\) or \(2\). The removal mex differs from the true value \(1\) exactly
+when every such option has value \(2\). By~\eqref{eq:closed} this says
+\[
+   s\in D,\quad s<2k\quad\Longrightarrow\quad 2k-s\in D.
+\]
+Reflection \(s\mapsto 2k-s\) is an involution on the positive odd
+integers below \(2k\). It takes index \(j\) to \(k-1-j\). Closure under
+this reflection is therefore equivalent to equality of the corresponding
+bits in both directions. This proves~\eqref{eq:omit}.
+
+For~\eqref{eq:rev}, the up-neighbors of \(0\) all have value \(2\),
+and those of an odd heap all have value \(1\). In the odd case the
+reverse mex is \(0\), so the identity fails exactly on \(D\).
+At an even heap \(q>0\), all larger neighbors have value \(0\) or \(2\).
+With \(M=\max D\), the neighbor \(q+M\) exceeds \(M\) and is odd,
+hence has value \(0\). The reverse mex is \(1\), as required.
+\end{proof}
+For example, \(D=\{1,5,7\}\) has indicator word \(1011\) through its
+largest move. Its palindromic prefix lengths are \(1,3\). Every prefix
+of length greater than four ends in \(0\), so the omission failures are exactly \(1,2,6\).
+The reverse failures are \(1,5,7\). At heap \(7\) the reverse identity
+still fails although the local pass option can already be omitted there.
+
+\section{Scaling and sharp thresholds}
+For a nonempty finite odd rule set \(D\) containing \(1\), put
+\(M=\max D\), and let \(a\) be a positive integer. Write \(S=aD\) and
+\(x=aq+r\) with \(0\le r<a\). Define \(\delta=1\) when the word
+\(w_0\cdots w_{(M-1)/2}\) is a palindrome, and \(\delta=0\) otherwise.
+Let \(N_{\rm per}\) be the earliest start of a periodic tail of \(h\),
+allowing any positive period. Let \(N_{\rm mex}\) be the least \(N\)
+for which both identities hold at every \(x\ge N\).
+\begin{theorem}\label{thm:scale}
+The ordinary value at \(x\) is \(q\bmod2\) and satisfies its reverse
+identity. Under \(\mathrm{L}\) one has \(h(x)=H_D(q)\) for every \(r\).
+Under \(\mathrm{P}\) one has \(h(aq)=H_D(q)\) and
+\(h(aq+r)=1-(q\bmod2)\) for \(0<r<a\). In both conventions
+\(h(x)\le2\) everywhere, the least eventual period is \(2a\), and
+\begin{equation}
+\begin{array}{c|cc}
+  \text{pass convention} & N_{\rm per} & N_{\rm mex}\\ \hline
+  \mathrm{P} & aM+1   & a(M+\delta)+1\\
+  \mathrm{L} & a(M+1) & a(M+\delta+1)
+\end{array}
+\label{eq:table}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Subtracting \(as\) preserves \(r\) and changes \(q\) to \(q-s\).
+It is legal exactly when \(s\le q\). In each residue where the pass
+is forbidden at \(q=0\), the quotient game is that of
+Proposition~\ref{prop:value}. In a positive residue under
+\(\mathrm{P}\), the pass is legal even at \(q=0\). The sequence
+\(C(q)=1-(q\bmod2)\) satisfies the pass recurrence there. Every removal
+has value \(q\bmod2\), and the pass always supplies that same value.
+The mex is \(C(q)\). The unit move supplies a removal whenever \(q>0\),
+so omission fails in this residue only at \(q=0\). The reverse identity
+holds throughout the residue. These computations also transfer the
+ordinary reverse identity.
+
+On a residue governed by \(H_D\), the last reverse failure is \(q=M\).
+A positive even failure at \(q\) requires \(q-1\in D\), by reflecting
+the move \(1\). Thus \(q\le M+1\). Equality is possible at a failure
+exactly when the full word meets the palindrome test defining \(\delta\).
+The last failure of either identity in such a residue is \(M+\delta\).
+The last physical index is \(a(M+\delta)\) under \(\mathrm{P}\) and
+\(a(M+\delta)+a-1\) under \(\mathrm{L}\), proving the last column
+of~\eqref{eq:table}.
+
+The last occurrence of value \(2\) is \(aM\) under \(\mathrm{P}\)
+and \(aM+a-1\) under \(\mathrm{L}\). Thereafter the value is
+\(C(\lfloor x/a\rfloor)\), which alternates in constant runs of length
+\(a\). The last \(2\) prevents a periodic tail of any positive period
+from starting earlier. The runs give a period of \(2a\). For
+\(0<p<a\), shifting the last point of a sufficiently late run by \(p\)
+changes its value. For \(a\le p<2a\), shifting the first point does so.
+This proves minimality.
+\end{proof}
+
+\section{The two conjectured odd-ratio families}
+For integers \(n,d\ge1\), consider the three-move shape
+\[
+ D_{n,d}=\{1,\ 2n+1,\ 2(n+d)+1\},\qquad M=2(n+d)+1.
+\]
+\begin{corollary}\label{cor:triples}
+For \(D_{n,d}\), the indicator in Theorem~\ref{thm:scale} satisfies
+\(\delta=\ind_{\{n=d\}}\). In convention \(\mathrm{P}\), on the range
+\(x\ge aM+1\), the only possible failure of either identity is an
+omission failure at \(x=a(M+1)\), and it occurs exactly when \(n=d\).
+\end{corollary}
+\begin{proof}
+Reflection in the full word sends a move \(s\) to \(M+1-s\), exchanging
+\(1\) and \(M\). It preserves the three-move set exactly when it fixes
+the single interior move \(2n+1\). Its image is \(2d+1\), giving \(n=d\).
+Theorem~\ref{thm:fail} and the residue formulas exclude all other
+failures in the indicated range. At the exceptional heap all three
+removals leave normalized move sizes and each has value \(2\). Passing
+adds the ordinary value \(0\). The removal mex is \(0\) and the game
+value is \(1\).
+\end{proof}
+
+In~\cite[Conjecture~3(b) and its final clause, labeled (iii)]{lmm},
+\(d=1\) and \(d=2\), respectively. Both clauses quantify over positive
+\(a,n\). We interpret their equation (37) as the reverse identity for the
+pass-available value, as in their equation (33). The ordinary reverse
+identity holds, the stated bound \(h<4\) sharpens to \(h\le2\), and
+the reported periodic-tail start \(aM+1\) is exact under \(\mathrm{P}\).
+The reverse identity also holds on that tail. Equation (36), the omission
+identity, requires the correction at \(6a\) for \(d=n=1\), and at
+\(10a\) for \(d=n=2\). For \(n\ge3\) the proposed bounds hold for both
+families. The even-ratio family in part (a) is outside these statements.
+
+\section{Formal verification and reproducibility}
+The supplement \texttt{OddPass.lean} uses Lean~4.19.0 and its standard
+library. A mex excludes its own value and attains every smaller value.
+The code proves existence and uniqueness of the solution to the physical
+game recurrences. The declarations \texttt{omit\_exact} and
+\texttt{reverse\_exact} give the failure sets. The declaration
+\texttt{triple\_on\_proposed\_tail} specializes the sharp threshold
+to the conjecture. The supplement maps each result to its proof.
+
+A separate Python program evaluates the two recurrences directly for
+all 512 odd subsets of \(\{1,3,\ldots,19\}\) containing \(1\), all seven
+scales \(1\le a\le7\), and both pass conventions. At each
+\(0\le x\le a(2M+10)\) it checks both Grundy values and both failure
+indicators, extending the computed table far enough to evaluate every
+larger neighbor. All 1,268,960 position comparisons passed. The supplement
+contains the run transcript and the source of this finite check.
+
+\paragraph{AI assistance.}
+At the named author's request, OpenAI Codex located the conjecture,
+developed the argument, wrote the Lean and Python files, and drafted the
+manuscript. This version is prepared for the author's review.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{3pt}
+\bibitem{horrocks}
+D.~G. Horrocks and R.~J. Nowakowski,
+\emph{Regularity in the \(\mathcal G\)-sequences of octal games with a pass},
+\emph{Integers} \textbf{3} (2003), G01.
+\href{https://math.colgate.edu/~integers/dg1/dg1.pdf}{Journal text}.
+\bibitem{lmm}
+U. Larsson, H. Manabe and R. Miyadera,
+\emph{A subtraction Nim with a pass}, preprint, 14 May 2026.
+\citearx{2605.14321v1}.
+\bibitem{two}
+R.~M. Low, \emph{A classification of the Nim-sequences for the two-element
+subtraction game with a single pass}, preprint, 19 October 2026.
+\citearx{2610.25829v1}.
+\bibitem{rigidity}
+R.~M. Low, \emph{Compatible expansions and rigidity in subtraction games
+with a single pass}, preprint, revised 29 November 2026.
+\citearx{2611.30147v2}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,6 @@
+[
+  {"args":["lean","--trust=0","-DwarningAsError=true","-o","OddPass.olean","OddPass.lean"]},
+  {"args":["lean","--trust=0","-DwarningAsError=true","../evidence/Review.lean"],"lean_path":"."},
+  {"args":["python","verify.py"]},
+  {"args":["node","../evidence/cycle-check.mjs"]}
+]
