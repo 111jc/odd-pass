@@ -1,5 +1,7 @@
 # 带一次停走的减法博弈中的回文前缀
 
+复现包 v1.0.0 已在 Zenodo 归档，版本 DOI 为 `10.5281/zenodo.24741919`。[Zenodo 归档](https://doi.org/10.5281/zenodo.24741919) · [GitHub Release](https://github.com/111jc/odd-pass/releases/tag/v1.0.0)
+
 [英文阅读稿](paper/en.pdf) · [本次运行日志](review/run.log)
 
 得到奇数取数集合的回文判据。按任何正堆均可停走的规则，两族猜想最小反例分别发生在 6 和 10 枚。
